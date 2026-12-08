@@ -1,4 +1,4 @@
-from fastapi import FastAPI,Request
+from fastapi import FastAPI,Request,Path
 import schemas
 import services
 from exceptions import BusinessRuleError, ConflictError,NotFoundError
@@ -22,3 +22,15 @@ def home():
 @app.post("/customer")
 def register_customer(req: schemas.Customerregistrationrequest):
     return services.registercustomer(req.customer_id,req.name,req.mobile,req.address)
+@app.get("/customers/{customer_id}")
+def get_customer(customer_id:int=Path(gt=0) ):
+    return services.getcustomer(customer_id)
+
+@app.get("/restaurants")
+def getrestaurants():
+    return services.get_list_restaurants()
+@app.get("/restaurants/{restaurant_id}/menu")
+def get_menu(restaurant_id:int=Path(gt=0),
+             food_type:str|None=None,
+             is_available:bool|None=None):
+    return services.get_restaurant_menu(restaurant_id,food_type,is_available)

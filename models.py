@@ -47,9 +47,9 @@ class MenuItem() :
     def to_dict(self)        :
         return{"item_id":self.item_id,
                "restaurant_id":self.restaurant_id,
-               "name":self.name,
+               "item_name":self.item_name,
                "price":self.price,
-               "food_type":self.food_type,
+               "food_type":self.type,
                "is_available":self.is_available
                }
             
