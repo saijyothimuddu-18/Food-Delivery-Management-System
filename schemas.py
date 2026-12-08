@@ -1,0 +1,6 @@
+from pydantic import BaseModel,Field
+class Customerregistrationrequest(BaseModel):
+    customer_id:int=Field(strict=True,gt=0)
+    name:str =Field(pattern=r"^[A-Za-z][A-Za-z ]{2,}$")
+    mobile:str=Field(pattern=r"^[0-9]{10}$")
+    address:str=Field(pattern=r"^\s*\S.*$")
