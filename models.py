@@ -1,4 +1,4 @@
-from exceptions import BusinessRuleError
+from exceptions import BusinessRuleError,ConflictError
 class Customer():
     def __init__(self,customer_id:int, name:str, mobile:int, address:str):
         self.customer_id=customer_id
@@ -54,6 +54,8 @@ class MenuItem() :
                }
             
 class Cart()        :
+    max_qty=10
+    min_qty=1
     def __init__(self,customer_id:int):
         self.customer_id=customer_id
         self.restaurant_id=None
@@ -64,6 +66,17 @@ class Cart()        :
                 "restaurant_id":self.restaurant_id,
                 "item":dict(self.__item),
                 "coupon":self.coupon}
+    def add_item(self,item,quantity):
+        new_qty=self.__item.get(item.item_id,0)+quantity
+        if self.restaurant_id is not None and  self.restaurant_id!=item.restaurant_id:
+            raise ConflictError("One cart can have order from only one restaurant")
+        
+        if new_qty<self.min_qty or new_qty>self.max_qty:
+            raise BusinessRuleError(f"Order quantity should be between {self.MIN_qty} and {self.MAX_qty}")
+        self.restaurant_id=item.restaurant_id
+        self.__item[item.item_id]=new_qty
+    def get_items(self)        :
+        return dict(self.__item)
             
 class Order()        :
     next_order_id=1
