@@ -201,3 +201,21 @@ def cancel_order(order_id):
         order.payment_status="CANCELLED"   
     result= order.to_dict()
     return result
+def get_summary():
+    total_orders=delivered_orders=cancelled_orders=0
+    pending_orders=total_revenue=0
+    for order in data.Orders.values():
+        total_orders=total_orders+1
+        if(order.status =="DELIVERED"):
+            delivered_orders=delivered_orders+1
+            total_revenue=round(total_revenue+order.bill["final_amount"],2)
+        elif(order.status=="CANCELLED"):
+            cancelled_orders=cancelled_orders+1 
+        elif(order.status not in utils.TERMINAL_STATUSES):
+            pending_orders=pending_orders+1
+
+    return {"total_orders": total_orders,
+            "delivered_orders": delivered_orders,
+            "cancelled_orders": cancelled_orders,
+            "pending_orders": pending_orders,
+            "total_revenue": total_revenue} 

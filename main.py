@@ -75,4 +75,4 @@ def Cancel_order(order_id:int=Path(gt=0)):
 
 @app.get("/reports/summary")
 def get_summary():
-    pass
+    return services.get_summary()
