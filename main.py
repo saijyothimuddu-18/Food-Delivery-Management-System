@@ -56,3 +56,23 @@ def apply_coupon(req:schemas.Applycouponrequest, customer_id:int=Path(gt=0)):
 @app.get("/cart/{customer_id}/bill")
 def gettbill(customer_id:int=Path(gt=0)):
     return services.get_bill(customer_id)
+
+@app.post("/orders")
+def plcae_order(req:schemas.Createorderrequest):
+    return services.place_order(req.customer_id,req.payment_method)
+@app.get("/orders/{order_id}")
+def get_order(order_id:int=Path(gt=0)):
+    return services.get_oder(order_id)
+@app.get("/customers/{customer_id}/orders")
+def get_customer_orders(customer_id:int=Path(gt=0)):
+    return services.get_customer_orders(customer_id)
+@app.post("/orders/{order_id}/status")
+def update_order_status(req:schemas.updateorderstatusrequest, order_id:int=Path(gt=0)):
+    return services.update_order_status(order_id,req.status)
+@app.post("/orders/{order_id}/cancel")
+def Cancel_order(order_id:int=Path(gt=0)):
+    return services.cancel_order(order_id)
+
+@app.get("/reports/summary")
+def get_summary():
+    pass

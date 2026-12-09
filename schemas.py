@@ -11,3 +11,8 @@ class RemoveCartrequest (BaseModel):
     item_id:int=Field(strict=True,gt=0)
 class Applycouponrequest(BaseModel)    :
     coupon_code:str
+class Createorderrequest(BaseModel)    :
+    customer_id:int=Field(strict=True,gt=0)
+    payment_method:str
+class updateorderstatusrequest(BaseModel)    :
+    status:str

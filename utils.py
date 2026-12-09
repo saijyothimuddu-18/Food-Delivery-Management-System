@@ -1,5 +1,10 @@
 from exceptions import BusinessRuleError
+
 VALID_COUPONS = ("SAVE10", "FLAT50")
+ORDER_STATUSES = ("PLACED", "ACCEPTED", "PREPARING","OUT_FOR_DELIVERY", "DELIVERED") 
+TERMINAL_STATUSES = ("DELIVERED", "CANCELLED")
+PAYMENT_STATUSES = ("PENDING", "PAID", "REFUNDED", "CANCELLED")
+
 def line_total(unitprice,quantity):
     return round(unitprice*quantity,2)
 def calculate_subtotal(cart_details):

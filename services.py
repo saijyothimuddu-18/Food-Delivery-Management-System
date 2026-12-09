@@ -1,7 +1,7 @@
 import data 
 import utils
 from exceptions import ConflictError,NotFoundError,BusinessRuleError
-from models import Customer,Cart
+from models import Customer,Cart,get_payment_processor,payment,Order
 
 def registercustomer(customer_id,name,mobile,address):
     Customer.validate_customer_name(name)
@@ -138,3 +138,66 @@ def get_bill(customer_id):
         raise BusinessRuleError("Cart is empty")
     coupon=cart.coupon
     return utils.build_bill(cart_details(cart),coupon)    
+
+def place_order(customer_id,payment_method):
+    _get_customer(customer_id)
+    cart=_get_cart(customer_id)
+    if cart.is_empty():
+        raise BusinessRuleError("Cart is empty")
+    restaurant=_get_restaurant(cart.restaurant_id)
+    if not restaurant.is_open:
+        raise BusinessRuleError("Restaurant is not open")
+    for item_id in cart.get_items().keys():
+        item=_get_item(item_id)
+        if not item.is_available:
+            raise BusinessRuleError(f"Item {item.item_name} is not available")
+    pmethod=payment_method.strip().upper()
+    payment=get_payment_processor(payment_method)
+    items_snapshot=cart_details(cart)
+    bill=utils.build_bill(items_snapshot,cart.coupon)
+    final_amount=bill["final_amount"]
+    payment_status=payment.process_payment(final_amount)
+    order_id=Order.generate_order_id()
+    data.Orders[order_id]=Order(order_id,customer_id,restaurant.restaurant_id,items_snapshot,bill,pmethod,payment_status)
+    cart.clear_items()
+    result=data.Orders[order_id].to_dict()
+    return result
+def _get_order(order_id):
+    order=data.Orders.get(order_id)
+    if order is None:
+        raise NotFoundError("Order not found")
+    return order
+def get_oder(order_id):
+    return _get_order(order_id).to_dict()
+def get_customer_orders(customer_id):
+    _get_customer(customer_id)
+    list_orders=[order.to_dict() for order in data.Orders.values() if order.customer_id==customer_id]
+    return list_orders
+def update_order_status(order_id,status):
+    order=_get_order(order_id)
+    new_status=status.strip().upper()
+    current_status=order.status
+    if current_status  in utils.TERMINAL_STATUSES:
+        raise ConflictError(f"The current status is {current_status}, so we cannot update it to {new_status} again")
+    if new_status not in utils.ORDER_STATUSES:
+        raise NotFoundError(f"the status {new_status} is not Valid")
+    current_status_position=utils.ORDER_STATUSES.index(current_status)
+    next_expected_status=utils.ORDER_STATUSES[current_status_position+1]
+    if (new_status!=next_expected_status):
+        raise ConflictError(f"next expected staus is {next_expected_status}")
+    order.status=new_status
+    if new_status=="DELIVERED" and order.payment_method=="COD":
+        order.payment_status="PAID"   
+    result= order.to_dict()      
+    return result
+def cancel_order(order_id):
+    order=_get_order(order_id)
+    if (order.status not in utils.ORDER_STATUSES[:2]):
+        raise ConflictError("Only Placed or Accepted orders can be cancelled")
+    order.status="CANCELLED"
+    if order.payment_method=="UPI":
+        order.payment_status="REFUNDED"
+    elif order.payment_method=="COD": 
+        order.payment_status="CANCELLED"   
+    result= order.to_dict()
+    return result

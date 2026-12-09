@@ -1,4 +1,5 @@
 from exceptions import BusinessRuleError,ConflictError
+from abc import ABC, abstractmethod
 class Customer():
     def __init__(self,customer_id:int, name:str, mobile:int, address:str):
         self.customer_id=customer_id
@@ -105,7 +106,7 @@ class Order()        :
         cls.next_order_id=cls.next_order_id+1
         return order_id
 
-    def __init__(self,order_id, customer_id, restaurant_id, item_snapshots, bill, payment_method, payment_status, status):
+    def __init__(self,order_id, customer_id, restaurant_id, item_snapshots, bill, payment_method, payment_status):
         self.order_id=order_id
         self.customer_id=customer_id
         self.restaurant_id=restaurant_id
@@ -113,13 +114,32 @@ class Order()        :
         self.bill=bill
         self.payment_method=payment_method
         self.payment_status=payment_status
-        self.status=status
+        self.status="PLACED"
     def to_dict(self)  :
         return {"order_id":self.order_id,
                 "customer_id":self.customer_id,
                 "restaurant_id":self.restaurant_id,
-                "items":self.items,
+                "items":self.item_snapshots,
                 "bill":self.bill,
                 "payment_method":self.payment_method,
                 "payment_status":self.payment_status,
-                "status":self.status }          
+                "status":self.status } 
+
+class payment (ABC)            :
+    @abstractmethod
+    def process_payment(self,amount:float):
+        ...
+class CODpayment(payment)        :
+    def process_payment(self, amount):
+        return "PENDING"
+class UPIpayment(payment)    :
+    def process_payment(self, amount):
+        return "PAID"
+Payment_classes={"COD":CODpayment,
+                 "UPI":UPIpayment}   
+def get_payment_processor(payment:str):
+    key=payment.strip().upper()
+    payment_class=Payment_classes.get(key)
+    if payment_class is None:
+        raise BusinessRuleError("Invalid payment method, Allowed: COD,UPI")
+    return payment_class()    
