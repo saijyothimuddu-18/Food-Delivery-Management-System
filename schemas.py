@@ -7,3 +7,7 @@ class Customerregistrationrequest(BaseModel):
 class AddtoCartrequest(BaseModel)    :
     item_id:int=Field(strict=True,gt=0)
     quantity:int=Field(strict=True,gt=0,le=10)
+class RemoveCartrequest (BaseModel):
+    item_id:int=Field(strict=True,gt=0)
+class Applycouponrequest(BaseModel)    :
+    coupon_code:str

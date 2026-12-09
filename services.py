@@ -82,3 +82,59 @@ def add_to_cart(customer_id,item_id,quantity):
         raise BusinessRuleError("Quantity cannot be less than 1")
     _get_cart(customer_id).add_item(item,quantity)
     return view_cart(customer_id)
+
+def _recheck_coupon(cart):
+    subtotal=utils.calculate_subtotal(cart_details(cart))
+    if cart.coupon  and not utils.is_coupon_eligible(subtotal,cart.coupon):
+        old,cart.coupon=cart.coupon,None
+        return f"coupon {old} removed:no longer valid"
+    return None
+def update_cart(customer_id,item_id,quantity):
+    _get_customer(customer_id)
+    cart=_get_cart(customer_id)
+    item=cart.get_items()
+    if item_id not in item:
+        raise BusinessRuleError("Item not found") 
+    cart.update_item(item_id,quantity) 
+    message=_recheck_coupon(cart)  
+    result=view_cart(customer_id)
+    if message:
+        result["message"]=message
+    return result  
+def remove_cart(customer_id,item_id) :
+    _get_customer(customer_id)
+    cart=_get_cart(customer_id)
+    item=cart.get_items()
+    if item_id not in item:
+        raise BusinessRuleError("Item not found") 
+    cart.remove_item(item_id) 
+    message=_recheck_coupon(cart)  
+    result=view_cart(customer_id)
+    if message:
+        result["message"]=message
+    return result 
+def clear_cart(customer_id) :   
+   _get_customer(customer_id)
+   cart=_get_cart(customer_id)
+   cart.clear_items()
+   return view_cart(customer_id)
+def apply_coupon(customer_id,coupon):
+    coupon_code=coupon.strip().upper()
+    _get_customer(customer_id)
+    cart=_get_cart(customer_id)
+    if cart.is_empty():
+        raise BusinessRuleError("Cart is empty")
+    if coupon_code not in utils.VALID_COUPONS:
+        raise BusinessRuleError("Coupon is not valid ")
+    subtotal=utils.calculate_subtotal(cart_details(cart))
+    if not utils.is_coupon_eligible(subtotal,coupon_code):
+        raise BusinessRuleError("Coupon is not eligible")
+    cart.coupon=coupon_code
+    return get_bill(customer_id)
+def get_bill(customer_id):
+    _get_customer(customer_id)
+    cart=_get_cart(customer_id)
+    if cart.is_empty():
+        raise BusinessRuleError("Cart is empty")
+    coupon=cart.coupon
+    return utils.build_bill(cart_details(cart),coupon)    

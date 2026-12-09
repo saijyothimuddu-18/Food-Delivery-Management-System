@@ -72,12 +72,31 @@ class Cart()        :
             raise ConflictError("One cart can have order from only one restaurant")
         
         if new_qty<self.min_qty or new_qty>self.max_qty:
-            raise BusinessRuleError(f"Order quantity should be between {self.MIN_qty} and {self.MAX_qty}")
+            raise BusinessRuleError(f"Order quantity should be between {self.min_qty} and {self.max_qty}")
         self.restaurant_id=item.restaurant_id
         self.__item[item.item_id]=new_qty
     def get_items(self)        :
         return dict(self.__item)
-            
+    def update_item(self,item_id,quantity):
+        if item_id not in self.__item:
+            raise BusinessRuleError("Item is not in the cart")
+        if quantity<self.min_qty or quantity>self.max_qty:
+            raise BusinessRuleError(f"Order quantity should be between {self.min_qty} and {self.max_qty}")
+        self.__item[item_id] =quantity
+    def remove_item(self,item_id):
+        if item_id not in self.__item:
+            raise BusinessRuleError("Item is not in the cart")
+        del self.__item[item_id]
+        if len(self.__item)==0:
+            self.restaurant_id=None
+            self.coupon=None
+    def clear_items(self)            :
+        self.__item.clear()
+        self.restaurant_id=None
+        self.coupon=None
+    def is_empty(self)        :
+        return len(self.__item)==0
+               
 class Order()        :
     next_order_id=1
     @classmethod

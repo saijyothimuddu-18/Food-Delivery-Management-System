@@ -1,5 +1,52 @@
+from exceptions import BusinessRuleError
+VALID_COUPONS = ("SAVE10", "FLAT50")
 def line_total(unitprice,quantity):
     return round(unitprice*quantity,2)
 def calculate_subtotal(cart_details):
     list_total=[line_total(c["price"],c["quantity"]) for c in cart_details]
     return sum(list_total)
+def calculate_discount(subtotal:int,coupon:str|None=None):
+    if coupon is None:
+        return 0
+    if coupon.strip().upper()  not in VALID_COUPONS:
+        raise BusinessRuleError("Not a Valid Coupon")
+    if(coupon.strip().upper()=="SAVE10") and (subtotal>=300):
+        discount=subtotal*0.1
+        if discount>100:
+            return 100
+        return round(discount,2)
+    elif (coupon.strip().upper()=="FLAT50") and subtotal>=500:
+        return 50
+    else:
+        return 0
+
+def is_coupon_eligible(subtotal, coupon):
+    return calculate_discount(subtotal,coupon)>0
+
+def calculate_delivery(subtotal:int) :
+    return 40 if subtotal<500 else 0
+
+def calculate_packaging(subtotal:int):
+    return 20 if subtotal>0 else 0
+
+def calculate_tax(subtotal:int ,discount:float):
+    return round(((subtotal-discount)*0.05),2)
+
+def calculate_final(subtotal,discount,tax,deliveryfee,packaging):
+    return round((subtotal+tax+deliveryfee+packaging-discount),2)
+
+def build_bill(lines, coupon=None):
+    subtotal=calculate_subtotal(lines)
+    discount=calculate_discount(subtotal,coupon)
+    delivery_fee=calculate_delivery(subtotal)
+    packaging_fee=calculate_packaging(subtotal)
+    tax=calculate_tax(subtotal,discount)
+    final_amount=calculate_final(subtotal,discount,tax,delivery_fee,packaging_fee)
+    return {"subtotal":subtotal,
+            "coupon":coupon,
+            "discount":discount,
+            "tax":tax,
+            "delivery_fee":delivery_fee,
+            "packaging_fee":packaging_fee,
+            "final_amount":final_amount
+            }

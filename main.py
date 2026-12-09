@@ -42,17 +42,17 @@ def getcart(customer_id:int=Path(gt=0)):
 def add_to_cart(req:schemas.AddtoCartrequest, customer_id:int=Path(gt=0)):
     return services.add_to_cart(customer_id,req.item_id,req.quantity)
 @app.post("/cart/{customer_id}/update")
-def update_cart(customer_id:int=Path(gt=0)):
-    pass
+def update_cart(req:schemas.AddtoCartrequest,customer_id:int=Path(gt=0)):
+    return services.update_cart(customer_id,req.item_id,req.quantity)
 @app.post("/cart/{customer_id}/remove")
-def remove_cart(customer_id:int=Path(gt=0)):
-    pass
+def remove_cart(req:schemas.RemoveCartrequest, customer_id:int=Path(gt=0)):
+    return services.remove_cart(customer_id,req.item_id)
 @app.post("/cart/{customer_id}/clear")
 def clear_cart(customer_id:int=Path(gt=0)):
-    pass
+    return services.clear_cart(customer_id)
 @app.post("/cart/{customer_id}/coupon")
-def apply_coupon(customer_id:int=Path(gt=0)):
-    pass
-@app.get("cart/{customer_id}/bill")
+def apply_coupon(req:schemas.Applycouponrequest, customer_id:int=Path(gt=0)):
+    return services.apply_coupon(customer_id,req.coupon_code)
+@app.get("/cart/{customer_id}/bill")
 def gettbill(customer_id:int=Path(gt=0)):
-    pass
+    return services.get_bill(customer_id)
