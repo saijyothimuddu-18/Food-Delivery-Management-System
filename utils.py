@@ -1,9 +1,12 @@
 from exceptions import BusinessRuleError
+from datetime import datetime
+import os
 
 VALID_COUPONS = ("SAVE10", "FLAT50")
 ORDER_STATUSES = ("PLACED", "ACCEPTED", "PREPARING","OUT_FOR_DELIVERY", "DELIVERED") 
 TERMINAL_STATUSES = ("DELIVERED", "CANCELLED")
 PAYMENT_STATUSES = ("PENDING", "PAID", "REFUNDED", "CANCELLED")
+LOG_FILE = "orders.log"
 
 def line_total(unitprice,quantity):
     return round(unitprice*quantity,2)
@@ -55,3 +58,16 @@ def build_bill(lines, coupon=None):
             "packaging_fee":packaging_fee,
             "final_amount":final_amount
             }
+def log_event(order_id,event,status,amount):
+    line=f"{datetime.now().isoformat(timespec='seconds')}|order id={order_id}|event ={event}|status={status}|amount={amount:.2f}\n"
+    try:
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(line)
+        return None
+    except OSError as e:
+        return  f"logging worning {e}"
+def read_log()    :
+    if not os.path.exists(LOG_FILE):
+        return []
+    with open(LOG_FILE,"r",encoding="utf-8") as f:
+        return [line.rstrip("\n") for line in f if line.strip()]

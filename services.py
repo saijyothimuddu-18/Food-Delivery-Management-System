@@ -161,6 +161,9 @@ def place_order(customer_id,payment_method):
     data.Orders[order_id]=Order(order_id,customer_id,restaurant.restaurant_id,items_snapshot,bill,pmethod,payment_status)
     cart.clear_items()
     result=data.Orders[order_id].to_dict()
+    warning=utils.log_event(order_id,"ORDER_PLACED",result["status"],bill["final_amount"])
+    if warning:
+        result["warning"]=warning
     return result
 def _get_order(order_id):
     order=data.Orders.get(order_id)
@@ -188,7 +191,10 @@ def update_order_status(order_id,status):
     order.status=new_status
     if new_status=="DELIVERED" and order.payment_method=="COD":
         order.payment_status="PAID"   
-    result= order.to_dict()      
+    result= order.to_dict()  
+    warning=utils.log_event(order_id,"STATUS_UPDATE",result["status"],order.bill["final_amount"])  
+    if warning:
+        order["warnig"]  =warning
     return result
 def cancel_order(order_id):
     order=_get_order(order_id)
@@ -200,6 +206,9 @@ def cancel_order(order_id):
     elif order.payment_method=="COD": 
         order.payment_status="CANCELLED"   
     result= order.to_dict()
+    warning=utils.log_event(order_id,"ORDER_CANCELLED",order["status"],order.bill["final_amount"])
+    if warning:
+        result["warning"]=warning
     return result
 def get_summary():
     total_orders=delivered_orders=cancelled_orders=0
