@@ -29,7 +29,7 @@ Food Delivary System V2/
 ├── utils.py           # Billing calculations, constants, order event logging
 ├── data.py            # In-memory data store with seeded restaurants and menu items
 ├── exceptions.py      # Custom exceptions: NotFoundError, BusinessRuleError, ConflictError
-├── requirments.txt    # Python dependencies
+├── requirements.txt   # Python dependencies
 └── orders.log         # Order event log (created at runtime)
 ```
 
@@ -53,7 +53,7 @@ python -m venv .venv
 source .venv/bin/activate
 
 # Install dependencies
-pip install -r requirments.txt
+pip install -r requirements.txt
 ```
 
 ### Run the server
