@@ -1,0 +1,8 @@
+2026-12-09T22:21:00|order id=1|event =ORDER_PLACED|status=PLACED|amount=605.90
+2026-12-09T22:22:05|order id=1|event =STATUS_UPDATE|status=ACCEPTED|amount=605.90
+2026-12-09T22:23:03|order id=1|event =STATUS_UPDATE|status=PREPARING|amount=605.90
+2026-12-09T22:24:38|order id=2|event =ORDER_PLACED|status=PLACED|amount=2498.00
+2026-12-09T22:24:58|order id=2|event =STATUS_UPDATE|status=ACCEPTED|amount=2498.00
+2026-12-09T22:25:36|order id=2|event =STATUS_UPDATE|status=PREPARING|amount=2498.00
+2026-12-09T22:25:44|order id=2|event =STATUS_UPDATE|status=OUT_FOR_DELIVERY|amount=2498.00
+2026-12-09T22:26:09|order id=2|event =STATUS_UPDATE|status=DELIVERED|amount=2498.00

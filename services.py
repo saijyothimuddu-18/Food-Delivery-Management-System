@@ -39,7 +39,7 @@ def get_restaurant_menu(restaurant_id,food_type=None,is_available=None):
     _get_restaurant(restaurant_id)
     menu=[m for m in data.MenuItems.values()
           if ((m.restaurant_id==restaurant_id) 
-          and  (food_type is None or m.food_type.lower()==food_type.lower()) 
+          and  (food_type is None or m.type.lower()==food_type.lower()) 
           and  (is_available is None or m.is_available==is_available))]
     result=[m.to_dict() for m in menu]  
     return result  
@@ -194,7 +194,7 @@ def update_order_status(order_id,status):
     result= order.to_dict()  
     warning=utils.log_event(order_id,"STATUS_UPDATE",result["status"],order.bill["final_amount"])  
     if warning:
-        order["warnig"]  =warning
+        result["warnig"]  =warning
     return result
 def cancel_order(order_id):
     order=_get_order(order_id)
@@ -206,7 +206,7 @@ def cancel_order(order_id):
     elif order.payment_method=="COD": 
         order.payment_status="CANCELLED"   
     result= order.to_dict()
-    warning=utils.log_event(order_id,"ORDER_CANCELLED",order["status"],order.bill["final_amount"])
+    warning=utils.log_event(order_id,"ORDER_CANCELLED",result["status"],order.bill["final_amount"])
     if warning:
         result["warning"]=warning
     return result
