@@ -19,7 +19,7 @@ def Notfounderror(req:Request,ex:NotFoundError):
 @app.get("/home")
 def home():
     return {"message":"Welcome to the Food Delivary System"}
-@app.post("/customer")
+@app.post("/customer",status_code=201)
 def register_customer(req: schemas.Customerregistrationrequest):
     return services.registercustomer(req.customer_id,req.name,req.mobile,req.address)
 @app.get("/customers/{customer_id}")
@@ -57,7 +57,7 @@ def apply_coupon(req:schemas.Applycouponrequest, customer_id:int=Path(gt=0)):
 def gettbill(customer_id:int=Path(gt=0)):
     return services.get_bill(customer_id)
 
-@app.post("/orders")
+@app.post("/orders",status_code=201)
 def plcae_order(req:schemas.Createorderrequest):
     return services.place_order(req.customer_id,req.payment_method)
 @app.get("/orders/{order_id}")

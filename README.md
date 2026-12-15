@@ -79,7 +79,7 @@ Interactive docs (Swagger UI) are at `http://127.0.0.1:8000/docs`.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/customer` | Register a new customer |
+| POST | `/customer` | Register a new customer (returns **201 Created**) |
 | GET | `/customers/{customer_id}` | Get customer details |
 | GET | `/customers/{customer_id}/orders` | List all orders for a customer |
 
@@ -116,7 +116,7 @@ Interactive docs (Swagger UI) are at `http://127.0.0.1:8000/docs`.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/orders` | Place an order: `{"customer_id": 1, "payment_method": "UPI"}` |
+| POST | `/orders` | Place an order (returns **201 Created**): `{"customer_id": 1, "payment_method": "UPI"}` |
 | GET | `/orders/{order_id}` | Get order details |
 | POST | `/orders/{order_id}/status` | Move the order to its next status: `{"status": "ACCEPTED"}` |
 | POST | `/orders/{order_id}/cancel` | Cancel an order |
@@ -180,6 +180,8 @@ PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED
 ---
 
 ## Error Handling
+
+Successful requests return **200 OK**, except `POST /customer` and `POST /orders`, which create a resource and return **201 Created**.
 
 Custom exceptions are mapped to HTTP status codes in `main.py`:
 
